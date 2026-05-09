@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" id="responsiveViewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script>
+    (function () {
+      function applyResponsiveViewport() {
+        var meta = document.getElementById('responsiveViewport') || document.querySelector('meta[name="viewport"]');
+        if (!meta) return;
+        meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+      }
+      applyResponsiveViewport();
+      window.addEventListener('resize', applyResponsiveViewport, { passive: true });
+      window.addEventListener('orientationchange', function () { setTimeout(applyResponsiveViewport, 80); }, { passive: true });
+    })();
+  </script>
+  <title>Hangman Vocabulary Generator | GitHub Project</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+
+
+
+
+
+</head>
+<body >
+  <button class="menu-tab" id="menuTab" type="button" onclick="toggleMenu()" aria-label="Abrir menú">
+    <span class="menu-icon">›</span>
+    <span class="menu-text">Menú</span>
+  </button>
+
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>🎯 Hangman</h2>
+      <button class="close-btn" type="button" onclick="toggleMenu(false)">×</button>
+    </div>
+
+    <div class="info-card" id="progressBox">Palabra: 0 / 0</div>
+    <div class="info-card" id="playerBox" style="display: none;">Turno: Jugador —</div>
+    <div class="info-card" id="livesBox">Vidas: —</div>
+    <div class="info-card" id="timerBox">Cuenta atrás: 00:00</div>
+    <div class="info-card" id="scoreBox">Correctas: 0 · Falladas: 0</div>
+
+    <div class="controls">
+      <button class="control-btn green" type="button" onclick="openSetup()">Configurar</button>
+      <button class="control-btn" type="button" onclick="window.location.href='admin.html'">➕ Agregar palabras</button>
+      <button class="control-btn" type="button" onclick="restartGame()">Reiniciar</button>
+      <button class="control-btn secondary" type="button" onclick="restartCurrentWord()">Repetir palabra</button>
+      <button class="control-btn danger" type="button" onclick="revealCurrentWord()">Revelar</button>
+      <button class="control-btn" type="button" onclick="toggleFullScreen()">Pantalla completa</button>
+      <button class="control-btn secondary" type="button" onclick="toggleSoundFromMenu()" id="soundMenuBtn">Sonido: ON</button>
+    </div>
+
+    <div class="status" id="statusBox">Configura categorías, palabras, timer y vidas.</div>
+
+    <div class="mini-setup-box">
+      <strong>Rondas</strong>
+      <ul class="round-list" id="roundList"><li class="round-item"><span>Sin juego activo</span><small>—</small></li></ul>
+    </div>
+  </aside>
+
+  <main class="game-stage">
+    <section class="game-card empty" id="gameCard">
+      Selecciona categorías o palabras del banco, agrega custom words si deseas y presiona Iniciar juego.
+    </section>
+  </main>
+
+  <section class="setup-overlay show" id="setupOverlay" aria-hidden="false">
+    <div class="setup-card">
+      <div class="setup-top">
+        <div>
+          <h1>⚙️ Generador de ahorcado</h1>
+        </div>
+        <button class="close-btn" type="button" onclick="closeSetupIfGameExists()" title="Cerrar configuración">×</button>
+      </div>
+
+      <div class="setup-grid">
+        <div class="setup-panel">
+          <h3>1. Selecciona categorías y palabras</h3>
+          <div class="category-actions">
+            <button class="setup-btn" type="button" onclick="selectAllWords(true)">Seleccionar todo</button>
+            <button class="setup-btn secondary" type="button" onclick="selectAllWords(false)">Limpiar selección</button>
+            <button class="setup-btn yellow" type="button" onclick="collapseAllCategories()">Cerrar categorías</button>
+            <button class="setup-btn purple" id="editModeBtn" type="button" onclick="toggleEditMode()">✏️ Modo edición</button>
+          </div>
+
+          <div class="code-editor-card code-bank-editor level-code-editor-wrap" id="codeEditorCard">
+            <div class="level-code-editor-grid">
+              <details class="advanced-code-editor level-code-editor" data-code-level="Inglés I" ontoggle="handleLevelCodeToggle(this)">
+                <summary><span>Código avanzado</span><b>Inglés I</b></summary>
+                <div class="field-row">
+                  <label for="wordBankCodeLevel0">Código de Inglés I</label>
+                  <textarea id="wordBankCodeLevel0" class="level-bank-code-input" data-level="Inglés I" spellcheck="false" oninput="handleLevelCodeInput(this)" placeholder="Nivel: Inglés I
+Categoría: Colors
+blue = azul
+red = rojo" data-dirty="0"></textarea>
+                </div>
+                <div class="code-bank-actions">
+                  <button class="setup-btn green" type="button" onclick="applyLevelWordBankCode('Inglés I', false)">Aplicar Inglés I</button>
+                  <button class="setup-btn secondary" type="button" onclick="applyLevelWordBankCode('Inglés I', true)">Descargar archivo actualizado</button>
+                </div>
+                <div class="code-bank-status" id="levelCodeStatus0">Inglés I: 19 categoría(s) y 206 palabra(s) cargadas para editar.</div>
+              </details>
+              <details class="advanced-code-editor level-code-editor" data-code-level="Inglés II" ontoggle="handleLevelCodeToggle(this)">
+                <summary><span>Código avanzado</span><b>Inglés II</b></summary>
+                <div class="field-row">
+                  <label for="wordBankCodeLevel1">Código de Inglés II</label>
+                  <textarea id="wordBankCodeLevel1" class="level-bank-code-input" data-level="Inglés II" spellcheck="false" oninput="handleLevelCodeInput(this)" placeholder="Nivel: Inglés II
+Categoría: Colors
+blue = azul
+red = rojo" data-dirty="0"></textarea>
+                </div>
+                <div class="code-bank-actions">
+                  <button class="setup-btn green" type="button" onclick="applyLevelWordBankCode('Inglés II', false)">Aplicar Inglés II</button>
+                  <button class="setup-btn secondary" type="button" onclick="applyLevelWordBankCode('Inglés II', true)">Descargar archivo actualizado</button>
+                </div>
+                <div class="code-bank-status" id="levelCodeStatus1">Inglés II aplicado correctamente.</div>
+              </details>
+              <details class="advanced-code-editor level-code-editor" data-code-level="Inglés III" ontoggle="handleLevelCodeToggle(this)">
+                <summary><span>Código avanzado</span><b>Inglés III</b></summary>
+                <div class="field-row">
+                  <label for="wordBankCodeLevel2">Código de Inglés III</label>
+                  <textarea id="wordBankCodeLevel2" class="level-bank-code-input" data-level="Inglés III" spellcheck="false" oninput="handleLevelCodeInput(this)" placeholder="Nivel: Inglés III
+Categoría: Colors
+blue = azul
+red = rojo" data-dirty="0"></textarea>
+                </div>
+                <div class="code-bank-actions">
+                  <button class="setup-btn green" type="button" onclick="applyLevelWordBankCode('Inglés III', false)">Aplicar Inglés III</button>
+                  <button class="setup-btn secondary" type="button" onclick="applyLevelWordBankCode('Inglés III', true)">Descargar archivo actualizado</button>
+                </div>
+                <div class="code-bank-status" id="levelCodeStatus2">Inglés III: 27 categoría(s) y 302 palabra(s) cargadas para editar.</div>
+              </details>
+              <details class="advanced-code-editor level-code-editor" data-code-level="Inglés IV" ontoggle="handleLevelCodeToggle(this)">
+                <summary><span>Código avanzado</span><b>Inglés IV</b></summary>
+                <div class="field-row">
+                  <label for="wordBankCodeLevel3">Código de Inglés IV</label>
+                  <textarea id="wordBankCodeLevel3" class="level-bank-code-input" data-level="Inglés IV" spellcheck="false" oninput="handleLevelCodeInput(this)" placeholder="Nivel: Inglés IV
+Categoría: Colors
+blue = azul
+red = rojo" data-dirty="0"></textarea>
+                </div>
+                <div class="code-bank-actions">
+                  <button class="setup-btn green" type="button" onclick="applyLevelWordBankCode('Inglés IV', false)">Aplicar Inglés IV</button>
+                  <button class="setup-btn secondary" type="button" onclick="applyLevelWordBankCode('Inglés IV', true)">Descargar archivo actualizado</button>
+                </div>
+                <div class="code-bank-status" id="levelCodeStatus3">Inglés IV: 24 categoría(s) y 221 palabra(s) cargadas para editar.</div>
+              </details>
+            </div>
+          </div>
+          <div id="categoryList" class="category-list level-ready"></div>
+        </div>
+
+        <div class="setup-panel">
+          <h3>2. Configuración del juego</h3>
+          <div class="config-grid">
+            <label class="field-label">
+              Modo de palabras
+              <select id="wordMode" onchange="updateSetupSummary()">
+                <option value="manual">Usar las palabras marcadas</option>
+                <option value="random5">Generar al azar 5 palabras</option>
+                <option value="random10">Generar al azar 10 palabras</option>
+                <option value="random15">Generar al azar 15 palabras</option>
+                <option value="random20">Generar al azar 20 palabras</option>
+              </select>
+            </label>
+
+            <label class="field-label">
+              Modo de juego
+              <select id="playerMode" onchange="updateSetupSummary()">
+                <option value="1" selected="">1 jugador</option>
+                <option value="2">2 jugadores</option>
+              </select>
+            </label>
+
+            <label class="field-label">
+              Vidas del juego
+              <select id="livesSelect" onchange="updateSetupSummary()">
+                <option value="1">1 vida</option>
+                <option value="2">2 vidas</option>
+                <option value="3" selected="">3 vidas</option>
+              </select>
+            </label>
+
+            <input id="timerEnabled" type="checkbox" checked="" hidden="" aria-hidden="true">
+
+            <label class="field-label">
+              Cuenta atrás por palabra
+              <select id="countdownSelect" onchange="updateSetupSummary()">
+                <option value="60" selected="">1 minuto</option>
+                <option value="120">2 minutos</option>
+                <option value="180">3 minutos</option>
+              </select>
+            </label>
+
+            <label class="check-row">
+              <input id="repeatMissedWords" type="checkbox" checked="" onchange="updateSetupSummary()">
+              Repetir palabras no adivinadas
+            </label>
+
+            <label class="check-row">
+              <input id="soundEnabled" type="checkbox" checked="" onchange="syncSoundSetting()">
+              Activar efectos de sonido
+            </label>
+
+            <label class="check-row">
+              <input id="categoryHintEnabled" type="checkbox" checked="" onchange="syncCategoryHintSetting()">
+              Mostrar categoría como pista
+            </label>
+
+            <label class="field-label">
+              Custom words
+              <textarea id="customWords" placeholder="Escribe una palabra o frase por línea. También puedes separarlas con comas.
+Ejemplo:
+my teacher
+school bag
+English class" data-listener-ready="true"></textarea>
+            </label>
+            <div class="summary-pill" id="setupSummary">Seleccionadas manualmente: 0 · Se jugarán: 0</div>
+            <div class="summary-pill" id="playerSplitSummary" style="display: none;">Modo 2 jugadores: Jugador 1: 0 palabras · Jugador 2: 0 palabras</div>
+            <div class="setup-inline-message" id="setupStatus" aria-live="polite">✅ Inglés II aplicado. Banco guardado en el navegador.</div>
+
+            <div class="setup-actions" style="margin-bottom: 0;">
+              <button class="setup-btn green" type="button" onclick="startConfiguredGame()">Iniciar juego</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal-overlay" id="roundOverlay" aria-hidden="true">
+    <div class="modal-card" id="roundCard">
+      <h1 id="roundTitle">GOOD JOB!</h1>
+      <p id="roundMessage">Completaste la palabra.</p>
+      <div class="modal-actions" id="roundActions">
+        <button class="setup-btn green" type="button" onclick="nextWord()">Siguiente</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal-overlay" id="finalOverlay" aria-hidden="true">
+    <div class="modal-card final">
+      <h1>CONGRATULATIONS!</h1>
+      <p id="finalMessage">Completaste todas las palabras.</p>
+      <div class="modal-actions">
+        <button class="setup-btn green" type="button" onclick="restartGame()">Jugar otra vez</button>
+        <button class="setup-btn" type="button" onclick="openSetup(); hideFinal();">Nueva configuración</button>
+      </div>
+    </div>
+  </section>
+
+  
+
+
+
+  
+
+
+
+<!-- =========================================================
+     SOPORTE MULTITOUCH FINAL
+     - Permite pulsaciones simultáneas en botones del juego/interfaz.
+     - Permite seleccionar varias palabras del banco con varios dedos.
+     - Capa no invasiva: no cambia banco, diseño ni lógica principal.
+     ========================================================= -->
+
+
+
+<!-- =========================================================
+     CORRECCIÓN VISUAL — SEPARACIÓN EN RESUMEN DE NIVELES
+     Mantiene separados "Inglés I/II/III/IV" y el conteo de palabras.
+     No modifica la lógica del juego ni la organización del banco.
+     ========================================================= -->
+
+
+
+
+
+<!-- =========================================================
+     CORRECCIÓN FINAL — NIVELES EN VERTICAL SIN SALTO DE ZOOM
+     Evita desbordes horizontales en el resumen de niveles para
+     que "Inglés I" y el conteo permanezcan en una sola línea,
+     con el conteo alineado a la derecha como en Wordsearch.
+     ========================================================= -->
+
+
+
+  
+
+
+<!-- =========================================================
+     AJUSTE FINAL — TARJETAS DE NIVELES EN VERTICAL
+     Referencia visual tomada de ANAGRAMA. Solo afecta vista vertical.
+     ========================================================= -->
+
+
+<!-- PATCH: multitouch conservado en juego y desactivado en ventanas de configuración -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <script src="assets/js/word-bank.js"></script>
+  <script src="assets/js/app.js"></script>
+</body></html>

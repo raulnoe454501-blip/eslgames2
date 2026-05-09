@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor del banco de palabras</title>
+  <style>
+    :root { --blue:#2563eb; --dark:#0f172a; --soft:#eff6ff; --line:#bfdbfe; --green:#16a34a; --red:#ef4444; --purple:#7c3aed; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--dark); background: radial-gradient(circle at top left,#dbeafe,transparent 36%), radial-gradient(circle at bottom right,#dcfce7,transparent 36%), #f8fafc; min-height:100dvh; }
+    .wrap { width:min(1100px, calc(100vw - 24px)); margin:0 auto; padding:18px 0 28px; }
+    header { display:flex; gap:14px; align-items:center; justify-content:space-between; padding:16px; border-radius:24px; background:linear-gradient(135deg,var(--blue),var(--purple)); color:white; box-shadow:0 18px 45px rgba(15,23,42,.18); }
+    h1 { margin:0; font-size:clamp(1.35rem, 4vw, 2.3rem); line-height:1.05; }
+    p { line-height:1.45; }
+    a, button { font-weight:900; }
+    .back { color:#1d4ed8; background:white; text-decoration:none; border-radius:999px; padding:10px 14px; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap:14px; margin-top:14px; align-items:start; }
+    .card { background:rgba(255,255,255,.94); border:2px solid var(--line); border-radius:22px; padding:14px; box-shadow:0 12px 28px rgba(15,23,42,.10); }
+    .card h2 { margin:0 0 10px; color:#1e40af; font-size:1.15rem; }
+    label { display:grid; gap:6px; font-weight:900; color:#1e3a8a; margin:10px 0; }
+    input, select, textarea { width:100%; border:2px solid var(--line); border-radius:14px; padding:11px 12px; font:inherit; font-weight:800; outline:none; background:white; }
+    textarea { min-height:180px; resize:vertical; line-height:1.35; }
+    input:focus, select:focus, textarea:focus { border-color:#60a5fa; box-shadow:0 0 0 4px rgba(96,165,250,.18); }
+    .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    button { border:0; border-radius:14px; padding:11px 12px; background:var(--blue); color:white; cursor:pointer; box-shadow:0 8px 18px rgba(37,99,235,.18); }
+    button.secondary { background:#0f172a; }
+    button.green { background:var(--green); }
+    button.red { background:var(--red); }
+    button.purple { background:var(--purple); }
+    .hint { background:#fef9c3; border:1px solid #fde68a; color:#713f12; border-radius:16px; padding:10px 12px; font-weight:850; }
+    .summary { display:grid; gap:8px; max-height:360px; overflow:auto; padding-right:4px; }
+    details { border:1px solid var(--line); border-radius:16px; background:var(--soft); padding:8px 10px; }
+    summary { cursor:pointer; font-weight:1000; color:#1e40af; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .chip { background:white; border:1px solid #dbeafe; border-radius:999px; padding:6px 9px; font-size:.86rem; font-weight:850; }
+    .output { min-height:280px; font-family:Consolas, Monaco, 'Courier New', monospace; font-size:.82rem; white-space:pre; overflow:auto; }
+    .small { color:#64748b; font-size:.88rem; font-weight:800; }
+    @media (max-width: 820px) { .grid { grid-template-columns:1fr; } header { flex-direction:column; align-items:stretch; } .back { text-align:center; } .actions { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>➕ Editor del banco de palabras</h1>
+        <p style="margin:7px 0 0;font-weight:850;opacity:.95">Agrega palabras sin tocar el código del juego. Luego descarga o copia el archivo actualizado.</p>
+      </div>
+      <a class="back" href="index.html">← Volver al juego</a>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Agregar palabras</h2>
+        <div class="hint">Escribe una palabra por línea. Puedes usar solo inglés o el formato <b>inglés = español</b>.</div>
+
+        <label>Nivel
+          <select id="level">
+            <option>Inglés I</option>
+            <option>Inglés II</option>
+            <option>Inglés III</option>
+            <option>Inglés IV</option>
+          </select>
+        </label>
+
+        <label>Categoría
+          <input id="category" list="categoryOptions" placeholder="Ejemplo: Animals" />
+          <datalist id="categoryOptions"></datalist>
+        </label>
+
+        <label>Palabras nuevas
+          <textarea id="words" placeholder="cat = gato\ndog = perro\nlion = león"></textarea>
+        </label>
+
+        <div class="actions">
+          <button class="green" onclick="addWords()">Agregar al banco</button>
+          <button class="secondary" onclick="clearForm()">Limpiar campos</button>
+          <button class="purple" onclick="generateOutput()">Generar código</button>
+          <button onclick="downloadBank()">Descargar word-bank.js</button>
+        </div>
+        <p class="small">Para actualizar GitHub: reemplaza <b>assets/js/word-bank.js</b> por el archivo descargado y haz commit.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Banco actual</h2>
+        <div class="summary" id="summary"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h2>3. Código listo para GitHub</h2>
+      <div class="actions" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <button onclick="copyOutput()">Copiar código</button>
+        <button onclick="downloadBank()">Descargar archivo</button>
+        <button class="red" onclick="resetLocalChanges()">Restaurar banco original</button>
+      </div>
+      <textarea id="output" class="output" spellcheck="false"></textarea>
+    </section>
+  </div>
+
+  <script src="assets/js/word-bank.js"></script>
+  <script>
+    const STORAGE_BANK = 'hangman_admin_bank_v1';
+    const STORAGE_LEVELS = 'hangman_admin_levels_v1';
+    const baseBank = JSON.parse(JSON.stringify(window.HANGMAN_WORD_BANK || {}));
+    const baseLevels = JSON.parse(JSON.stringify(window.HANGMAN_CATEGORY_LEVELS || {}));
+    let bank = loadJson(STORAGE_BANK, baseBank);
+    let levels = loadJson(STORAGE_LEVELS, baseLevels);
+
+    function loadJson(key, fallback) {
+      try { const saved = localStorage.getItem(key); return saved ? JSON.parse(saved) : fallback; }
+      catch { return fallback; }
+    }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_BANK, JSON.stringify(bank));
+      localStorage.setItem(STORAGE_LEVELS, JSON.stringify(levels));
+    }
+    function cleanWord(raw) {
+      return String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+    function makeEntry(line) {
+      const value = String(line || '').trim();
+      if (!value) return null;
+      const parts = value.split('=');
+      const en = (parts.shift() || '').trim();
+      const es = parts.join('=').trim();
+      if (cleanWord(en).length < 2) return null;
+      return es ? { en, es } : en;
+    }
+    function entryEnglish(entry) {
+      return typeof entry === 'string' ? entry : (entry?.en || entry?.english || entry?.word || '');
+    }
+    function entrySpanish(entry) {
+      return typeof entry === 'string' ? '' : (entry?.es || entry?.spanish || entry?.translation || '');
+    }
+    function addWords() {
+      const level = document.getElementById('level').value.trim() || 'Inglés I';
+      const category = document.getElementById('category').value.trim();
+      const raw = document.getElementById('words').value;
+      if (!category) return alert('Escribe una categoría.');
+      const entries = raw.split(/\r?\n/).map(makeEntry).filter(Boolean);
+      if (!entries.length) return alert('Agrega al menos una palabra válida.');
+      if (!Array.isArray(bank[category])) bank[category] = [];
+      const existing = new Set(bank[category].map(w => cleanWord(entryEnglish(w))));
+      let added = 0;
+      entries.forEach(entry => {
+        const key = cleanWord(entryEnglish(entry));
+        if (!existing.has(key)) { bank[category].push(entry); existing.add(key); added++; }
+      });
+      levels[category] = level;
+      saveLocal();
+      render();
+      generateOutput();
+      alert(`Listo: ${added} palabra(s) agregada(s).`);
+    }
+    function clearForm() { document.getElementById('category').value=''; document.getElementById('words').value=''; }
+    function buildSource() {
+      return `/* =========================================================\n` +
+        `   BANCO DE PALABRAS — EDITA SOLO ESTE ARCHIVO\n` +
+        `   Formato recomendado:\n` +
+        `   "Categoría": [\n` +
+        `     "palabra",\n` +
+        `     { en: "hello", es: "hola" }\n` +
+        `   ]\n` +
+        `   ========================================================= */\n\n` +
+        `window.HANGMAN_CATEGORY_LEVELS = ${JSON.stringify(levels, null, 2)};\n\n` +
+        `window.HANGMAN_WORD_BANK = ${JSON.stringify(bank, null, 2)};\n`;
+    }
+    function generateOutput() { document.getElementById('output').value = buildSource(); }
+    async function copyOutput() {
+      generateOutput();
+      await navigator.clipboard.writeText(document.getElementById('output').value);
+      alert('Código copiado.');
+    }
+    function downloadBank() {
+      generateOutput();
+      const blob = new Blob([document.getElementById('output').value], {type:'text/javascript;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'word-bank.js'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function resetLocalChanges() {
+      if (!confirm('¿Restaurar el banco original incluido en word-bank.js?')) return;
+      localStorage.removeItem(STORAGE_BANK); localStorage.removeItem(STORAGE_LEVELS);
+      bank = JSON.parse(JSON.stringify(baseBank)); levels = JSON.parse(JSON.stringify(baseLevels)); render(); generateOutput();
+    }
+    function render() {
+      const summary = document.getElementById('summary');
+      const options = document.getElementById('categoryOptions');
+      summary.innerHTML = ''; options.innerHTML = '';
+      Object.keys(bank).sort((a,b)=>String(levels[a]||'').localeCompare(String(levels[b]||'')) || a.localeCompare(b)).forEach(cat => {
+        const opt = document.createElement('option'); opt.value = cat; options.appendChild(opt);
+        const details = document.createElement('details');
+        const words = bank[cat] || [];
+        details.innerHTML = `<summary>${cat} <span class="small">— ${levels[cat] || 'Sin nivel'} · ${words.length} palabras</span></summary>`;
+        const chips = document.createElement('div'); chips.className = 'chips';
+        words.slice(0, 60).forEach(w => {
+          const chip = document.createElement('span'); chip.className = 'chip';
+          const es = entrySpanish(w); chip.textContent = entryEnglish(w) + (es ? ' = ' + es : '');
+          chips.appendChild(chip);
+        });
+        if (words.length > 60) { const more = document.createElement('span'); more.className = 'chip'; more.textContent = `+${words.length - 60} más`; chips.appendChild(more); }
+        details.appendChild(chips); summary.appendChild(details);
+      });
+    }
+    render(); generateOutput();
+  </script>
+</body>
+</html>
